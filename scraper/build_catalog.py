@@ -78,7 +78,7 @@ NOISE = re.compile(
 
 def clean_strain(name, company=""):
     n = fix_text(name)
-    if company:
+    if company and not re.match(r"^\s*[&x+]\s", re.sub(re.escape(company), " ", n, flags=re.I).strip() + " ", re.I):
         n = re.sub(re.escape(company), " ", n, flags=re.I)
         first = company.split()[0]
         if len(first) > 3:
