@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weed Rater</title>
+<meta name="description" content="Rate and rank cannabis strains with your friends.">
+<meta name="theme-color" content="#123d26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23123d26%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%23b6f36a%22 font-family=%22Arial%22 font-weight=%22bold%22%3EW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1710);--ink:light-dark(#10231a,#e8f2ea);--mute:light-dark(#53665b,#9bb3a4);--line:light-dark(#dfe8e1,#1f3528);--card:light-dark(#f3f7f2,#11231a);--band:#123d26;--bandink:#eaf7ec;--lime:#b6f36a;--plum:light-dark(#6b3fa0,#c7a3f0);--warn:#d9452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+header{background:var(--band);color:var(--bandink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:18px 0}
+.top h1{font-size:clamp(28px,5vw,44px);flex:1 1 auto}
+.top h1 b{color:var(--lime);font-weight:700}
+.who{font-size:14px;opacity:.85}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:16px}
+nav a{flex:none;color:var(--bandink);text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main.wrap{padding-block:24px 64px}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--band);color:var(--bandink)}
+.btn.lime{background:var(--lime);color:#10231a}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.small{padding:6px 12px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar h2{font-size:clamp(22px,3.4vw,32px)}
+input[type=text],input[type=password],input[type=search],input[type=date],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:6px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:40px;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--band);color:var(--bandink)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.status{padding:14px 16px;border-radius:12px;background:var(--card);margin-bottom:16px}
+.status.err{border-left:4px solid var(--warn)}
+/* leaderboard */
+.board{display:grid;gap:10px}
+.ent{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--card);border:0;text-align:left;width:100%}
+.ent:hover{outline:2px solid var(--line)}
+.rank{font-family:Unbounded,sans-serif;font-size:26px;color:var(--mute);text-align:center}
+.ent:nth-child(1) .rank{color:var(--band);background:var(--lime);border-radius:12px;padding:8px 0}
+:root .ent:nth-child(-n+3) .rank{color:var(--plum)}
+:root .ent:nth-child(1) .rank{color:#10231a}
+.ent h3{font-size:clamp(17px,2.4vw,21px);font-weight:500}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.score{font-family:Unbounded,sans-serif;font-size:clamp(26px,4vw,38px);text-align:right;white-space:nowrap}
+.score small{font-size:.45em;color:var(--mute)}
+.meter{grid-column:2/4;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--band)}
+:root:not([data-theme=light]) .meter i{background:light-dark(var(--band),var(--lime))}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line);margin:2px 4px 2px 0}
+.tag.Indica{background:light-dark(#e6dcf5,#3a2756)}.tag.Sativa{background:light-dark(#fbe9c7,#4a3a12)}.tag.Hybrid{background:light-dark(#d7f0dc,#1f4a2c)}
+.empty{padding:48px 20px;text-align:center;border:2px dashed var(--line);border-radius:18px}
+.empty h3{font-size:24px;margin-bottom:10px}
+/* forms / dialogs */
+.sheet{position:fixed;inset:0;background:rgba(5,15,10,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:20}
+.sheet.open{display:flex}
+.panel{background:var(--bg);border-radius:20px;width:min(680px,100%);padding:24px clamp(16px,4vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.panel h2{font-size:24px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field{margin-bottom:14px;position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;margin-top:4px;max-height:280px;overflow-y:auto;display:none}
+.sug.open{display:block}
+.sug button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;min-height:44px}
+.sug button:hover,.sug button.on{background:var(--card)}
+.sug span{color:var(--mute);font-size:13px}
+.big{display:flex;align-items:center;gap:16px}
+.big output{font-family:Unbounded,sans-serif;font-size:44px;min-width:3.2ch;text-align:right}
+input[type=range]{width:100%;accent-color:var(--band);height:44px}
+:root:not([data-theme=light]) input[type=range]{accent-color:light-dark(var(--band),var(--lime))}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 16px}
+.subs .sv{font-weight:600}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;flex-wrap:wrap}
+/* detail */
+.hero{background:var(--band);color:var(--bandink);border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:18px}
+.hero h2{font-size:clamp(26px,4.5vw,40px)}
+.hero .score small{color:#b7d1bf}
+.hero .meta{color:#b7d1bf}
+.rv{border-top:1px solid var(--line);padding:16px 0}
+.rv .hd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.rv .hd b{font-size:17px}
+.rv .sc{font-family:Unbounded,sans-serif;font-size:20px;color:var(--plum)}
+.rv p{margin:8px 0 0;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.box{background:var(--card);border-radius:16px;padding:18px}
+.box h3{font-size:18px;margin-bottom:10px}
+/* catalog */
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.ci{background:var(--card);border-radius:14px;padding:14px;border:0;text-align:left}
+.ci b{display:block;font-size:17px}
+/* crew */
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.note{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.note p{margin:6px 0 0;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:12px 18px;border-radius:12px;display:none;z-index:30}
+.toast.show{display:block}
+a{color:var(--plum)}
+footer.wrap{border-top:1px solid var(--line);padding-block:20px;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.ent{transition:transform .15s}.ent:hover{transform:translateY(-1px)}}
+@media(max-width:600px){.ent{grid-template-columns:40px minmax(0,1fr) auto;padding:12px}.rank{font-size:20px}.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Weed <b>Rater</b></h1>
+      <span class="who" id="who">Connecting…</span>
+      <button class="btn ghost small" id="outBtn" hidden style="color:var(--bandink);border-color:rgba(255,255,255,.3)">Sign out</button>
+      <button class="btn lime" id="rateBtn">Rate a strain</button>
+    </div>
+    <nav id="nav">
+      <a href="#board">Leaderboard</a>
+      <a href="#strains">Strain finder</a>
+      <a href="#crew">Crew</a>
+      <a href="#notes">Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="status" class="status" hidden></div>
+
+  <section id="v-board">
+    <div class="bar">
+      <h2>Top strains</h2>
+      <div class="row">
+        <div class="seg" id="groupSeg" role="group" aria-label="Group by">
+          <button data-g="sc" aria-pressed="true">Strain + company</button>
+          <button data-g="s" aria-pressed="false">Strain only</button>
+          <button data-g="c" aria-pressed="false">Company</button>
+        </div>
+        <select id="formFilter" aria-label="Form" style="width:auto"></select>
+        <select id="sortSel" aria-label="Sort" style="width:auto">
+          <option value="avg">Highest rated</option>
+          <option value="n">Most rated</option>
+          <option value="new">Newest</option>
+        </select>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="v-detail" hidden></section>
+
+  <section id="v-strains" hidden>
+    <div class="bar"><h2>Strain finder</h2><span class="muted small" id="catInfo">Loading catalog…</span></div>
+    <div class="field"><input type="search" id="catQ" placeholder="Search strains, breeders, brands…" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="seg" id="typeSeg" role="group" aria-label="Type">
+        <button data-t="" aria-pressed="true">All</button><button data-t="Indica" aria-pressed="false">Indica</button><button data-t="Sativa" aria-pressed="false">Sativa</button><button data-t="Hybrid" aria-pressed="false">Hybrid</button>
+      </div>
+      <div class="seg" id="kindSeg" role="group" aria-label="Look up">
+        <button data-k="s" aria-pressed="true">Strains</button><button data-k="c" aria-pressed="false">Companies</button>
+      </div>
+    </div>
+    <div class="cat" id="cat"></div>
+  </section>
+
+  <section id="v-crew" hidden>
+    <div class="bar"><h2>The crew</h2><span class="muted small">Everyone who has rated, and their top pick</span></div>
+    <div class="crew" id="crew"></div>
+    <form class="box" id="nickForm" style="margin-top:24px" hidden>
+      <h3>Your nickname</h3>
+      <div class="row"><input type="text" id="nick" maxlength="40" style="flex:1 1 200px;width:auto"><button class="btn" type="submit">Save</button></div>
+    </form>
+    <div class="box" id="scaleBox" style="margin-top:16px" hidden>
+      <h3>Rating scale</h3>
+      <p class="muted small" style="margin-top:0">You're the crew admin, so you choose what scores are out of. Existing scores are converted, not lost.</p>
+      <div class="seg" id="scaleSeg" role="group" aria-label="Scale"></div>
+    </div>
+  </section>
+
+  <section id="v-notes" hidden>
+    <div class="bar"><h2>Notes</h2><span class="muted small">Shared with the whole crew</span></div>
+    <form id="noteForm" class="box" style="margin-bottom:18px">
+      <label for="noteTxt">New note</label>
+      <textarea id="noteTxt" placeholder="Where to find it, what to try next, who owes who a bowl…" maxlength="4000"></textarea>
+      <div class="actions"><button class="btn" type="submit">Post note</button></div>
+    </form>
+    <div id="notes"></div>
+  </section>
+</main>
+
+<footer class="wrap">Strain and company catalog from the open Kushy and Cannabis Intelligence datasets (MIT). Ratings and notes are visible only to people who joined with your crew code, and they only ever see nicknames.</footer>
+
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+  <form class="panel" id="aForm" style="max-width:440px">
+    <h2 id="aTitle">Sign in</h2>
+    <p class="muted small" id="aMsg" style="margin-top:-6px"></p>
+    <div id="aCreds">
+      <div class="field"><label for="aEmail">Email</label><input type="text" inputmode="email" id="aEmail" autocomplete="username"></div>
+      <div class="field"><label for="aPass">Password</label><input type="password" id="aPass" autocomplete="current-password" minlength="6"></div>
+    </div>
+    <div id="aJoin" hidden>
+      <div class="field"><label for="aName">Nickname (the only name friends see)</label><input type="text" id="aName" maxlength="40" placeholder="e.g. Captain Kush"></div>
+      <div class="field"><label for="aCode">Crew code</label><input type="text" id="aCode" autocomplete="off"></div>
+    </div>
+    <p class="small" id="aErr" style="color:var(--warn);min-height:1.2em;margin:0 0 6px"></p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="aSwitch">Create an account</button>
+      <button type="submit" class="btn" id="aGo">Sign in</button>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <form class="panel" id="rForm" autocomplete="off">
+    <h2 id="fTitle">Rate a strain</h2>
+    <div class="field">
+      <label for="fStrain">Strain</label>
+      <input type="text" id="fStrain" required maxlength="80" placeholder="Start typing, e.g. Blue Dream">
+      <div class="sug" id="sStrain"></div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fCo">Company / grower / brand</label>
+        <input type="text" id="fCo" maxlength="80" placeholder="Who grew or sold it">
+        <div class="sug" id="sCo"></div>
+      </div>
+      <div class="field">
+        <label for="fForm">Form</label>
+        <select id="fForm"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fScore">Overall score</label>
+      <div class="big"><input type="range" id="fScore"><output id="oScore"></output></div>
+    </div>
+    <details class="field" id="subDet">
+      <summary style="cursor:pointer;font-weight:600;min-height:32px">Breakdown (optional)</summary>
+      <div class="subs" id="subs" style="margin-top:10px"></div>
+    </details>
+    <div class="grid2">
+      <div class="field"><label for="fDate">Date tried</label><input type="date" id="fDate"></div>
+      <div class="field"><label for="fPrice">Price paid (optional)</label><input type="text" id="fPrice" maxlength="30" placeholder="e.g. $35 / eighth"></div>
+    </div>
+    <div class="field">
+      <label for="fNotes">Notes</label>
+      <textarea id="fNotes" maxlength="4000" placeholder="Smell, taste, the high, the burn, would you buy it again…"></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="fDel" hidden style="margin-right:auto;color:var(--warn)">Delete</button>
+      <button type="button" class="btn ghost" id="fCancel">Cancel</button>
+      <button type="submit" class="btn" id="fSave">Save rating</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.0.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const FORMS=['Flower','Pre-roll','Vape','Concentrate','Edible','Other'];
+const SUBS=[['smell','Smell'],['taste','Taste'],['high','High'],['looks','Looks'],['burn','Burn']];
+const SCALES=[5,10,100];
+const S={ratings:[],notes:[],scale:10,me:null,owner:false,names:{},group:'sc',form:'',sort:'avg',cat:null,catT:'',catK:'s',editing:null,db:null,user:null,loaded:false};
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const step=()=>S.scale>=100?1:S.scale>=10?0.5:0.5;
+const show=v=>{const x=v*S.scale;return S.scale>=100?String(Math.round(x)):(Math.round(x*10)/10).toFixed(1).replace(/\.0$/,'')};
+const name=id=>id===S.me?'You':(S.names[id]||'Someone');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+function status(t,err){const e=$('#status');if(!t){e.hidden=true;return}e.hidden=false;e.textContent=t;e.className='status'+(err?' err':'')}
+
+/* ---------- routing ---------- */
+const VIEWS=['board','strains','crew','notes'];
+function route(){
+  let h=location.hash.slice(1);
+  const det=h.startsWith('e-');
+  if(!det&&!VIEWS.includes(h))h='board';
+  for(const v of VIEWS)$('#v-'+v).hidden=det||v!==h;
+  $('#v-detail').hidden=!det;
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',!det&&a.getAttribute('href')==='#'+h));
+  if(det)renderDetail(h.slice(2));
+  else if(h==='strains')renderCat();
+  else if(h==='crew')renderCrew();
+  else if(h==='notes')renderNotes();
+  else renderBoard();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- grouping ---------- */
+function groups(by){
+  const m=new Map();
+  for(const r of S.ratings){
+    if(S.form&&r.form!==S.form)continue;
+    const sk=key(r.strain),ck=key(r.company);
+    const k=by==='s'?'s'+sk:by==='c'?'c'+(ck||'unknown'):'x'+sk+'-'+(ck||'unknown');
+    let g=m.get(k);
+    if(!g){g={id:k,strain:by==='c'?'':r.strain,company:by==='s'?'':(r.company||''),list:[],sum:0,last:0,cos:new Set(),strains:new Set()};m.set(k,g)}
+    g.list.push(r);g.sum+=r.v;g.last=Math.max(g.last,r.created||0);
+    if(r.company)g.cos.add(r.company);g.strains.add(r.strain);
+  }
+  const out=[...m.values()].map(g=>(g.avg=g.sum/g.list.length,g));
+  out.sort(S.sort==='n'?(a,b)=>b.list.length-a.list.length||b.avg-a.avg:S.sort==='new'?(a,b)=>b.last-a.last:(a,b)=>b.avg-a.avg||b.list.length-a.list.length);
+  return out;
+}
+function catInfo(n){if(!S.cat)return null;const r=S.cat.idx.get(key(n));return r?S.cat.strains[r]:null}
+
+function renderBoard(){
+  const el=$('#board');
+  if(!S.loaded){el.innerHTML='<div class="empty"><h3>Loading ratings…</h3></div>';return}
+  const gs=groups(S.group);
+  if(!gs.length){el.innerHTML=`<div class="empty"><h3>${S.ratings.length?'Nothing rated in this form yet':'No ratings yet'}</h3><p class="muted">Hit <b>Rate a strain</b> to put the first one on the board.</p></div>`;return}
+  el.innerHTML=gs.map((g,i)=>{
+    const title=S.group==='c'?(g.company||'Unknown company'):g.strain;
+    const ci=S.group!=='c'?catInfo(g.strain):null;
+    const raters=[...new Set(g.list.map(r=>r.by))];
+    const sub=S.group==='c'?`${g.strains.size} strain${g.strains.size>1?'s':''}`:S.group==='s'?[...g.cos].slice(0,3).join(', '):g.company;
+    return `<button class="ent" data-id="${esc(g.id)}">
+      <span class="rank">${i+1}</span>
+      <span><h3>${esc(title)}</h3><span class="meta">${ci&&ci[1]?`<span class="tag ${esc(ci[1])}">${esc(ci[1])}</span>`:''}${sub?`<span>${esc(sub)}</span>`:''}<span>${g.list.length} rating${g.list.length>1?'s':''} · ${esc(raters.map(name).join(', '))}</span></span></span>
+      <span class="score">${show(g.avg)}<small>/${S.scale}</small></span>
+      <span class="meter"><i style="width:${(g.avg*100).toFixed(1)}%"></i></span>
+    </button>`}).join('');
+}
+$('#board').addEventListener('click',e=>{const b=e.target.closest('.ent');if(b)location.hash='e-'+b.dataset.id});
+$('#groupSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.group=b.dataset.g;$('#groupSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBoard()});
+$('#formFilter').innerHTML='<option value="">All forms</option>'+FORMS.map(f=>`<option>${f}</option>`).join('');
+$('#formFilter').addEventListener('change',e=>{S.form=e.target.value;renderBoard()});
+$('#sortSel').addEventListener('change',e=>{S.sort=e.target.value;renderBoard()});
+
+/* ---------- detail ---------- */
+function renderDetail(id){
+  const el=$('#v-detail');
+  const by=id[0]==='s'?'s':id[0]==='c'?'c':'sc';
+  const saveForm=S.form;S.form='';const g=groups(by).find(x=>x.id===id);S.form=saveForm;
+  if(!g){el.innerHTML=`<p><a href="#board">← Leaderboard</a></p><div class="empty"><h3>${S.loaded?'No ratings here any more':'Loading…'}</h3></div>`;return}
+  const title=by==='c'?(g.company||'Unknown company'):g.strain;
+  const ci=by!=='c'?catInfo(g.strain):null;
+  const subAvg=SUBS.map(([k,l])=>{const v=g.list.filter(r=>r.sub&&r.sub[k]!=null).map(r=>r.sub[k]);return v.length?[l,v.reduce((a,b)=>a+b,0)/v.length]:null}).filter(Boolean);
+  const list=[...g.list].sort((a,b)=>(b.created||0)-(a.created||0));
+  el.innerHTML=`<p><a href="#board">← Leaderboard</a></p>
+  <div class="hero">
+    <div><h2>${esc(title)}</h2><div class="meta" style="margin-top:8px">${by==='sc'&&g.company?`<span>by ${esc(g.company)}</span>`:''}${by==='s'&&g.cos.size?`<span>from ${esc([...g.cos].join(', '))}</span>`:''}${by==='c'?`<span>${esc([...g.strains].join(', '))}</span>`:''}<span>${g.list.length} rating${g.list.length>1?'s':''}</span></div></div>
+    <div class="score">${show(g.avg)}<small>/${S.scale}</small></div>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">Ratings & notes</h3>${by!=='c'?`<button class="btn small" id="rateThis">Rate this</button>`:''}</div>
+      ${list.map(r=>`<div class="rv"><div class="hd"><span class="sc">${show(r.v)}/${S.scale}</span><b>${esc(name(r.by))}</b><span class="muted small">${esc([by!=='sc'?(by==='c'?r.strain:r.company):'',r.form,fmtDate(r.date),r.price].filter(Boolean).join(' · '))}</span>${r.by===S.me||S.owner?`<button class="btn ghost small" data-edit="${esc(r.id)}" style="margin-left:auto">Edit</button>`:''}</div>
+      ${r.sub&&Object.keys(r.sub).length?`<div class="small muted" style="margin-top:4px">${SUBS.filter(([k])=>r.sub[k]!=null).map(([k,l])=>`${l} ${show(r.sub[k])}`).join(' · ')}</div>`:''}
+      ${r.notes?`<p>${esc(r.notes)}</p>`:''}</div>`).join('')}
+    </div>
+    <div>
+      ${subAvg.length?`<div class="box" style="margin-bottom:16px"><h3>Breakdown</h3>${subAvg.map(([l,v])=>`<div class="small" style="display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0"><span>${l}</span><span class="meter" style="grid-column:auto"><i style="width:${(v*100).toFixed(1)}%"></i></span><b>${show(v)}</b></div>`).join('')}</div>`:''}
+      ${ci?`<div class="box"><h3>From the catalog</h3>${ci[1]?`<span class="tag ${esc(ci[1])}">${esc(ci[1])}</span>`:''}${ci[2]?`<span class="tag">THC ~${esc(ci[2])}%</span>`:''}
+        ${ci[3].length?`<p class="small" style="margin:10px 0 0"><b>Breeders:</b> ${esc(ci[3].join(', '))}</p>`:''}
+        ${ci[4].length?`<p class="small" style="margin:6px 0 0"><b>Effects:</b> ${esc(ci[4].join(', '))}</p>`:''}
+        ${ci[5].length?`<p class="small" style="margin:6px 0 0"><b>Flavours:</b> ${esc(ci[5].join(', '))}</p>`:''}</div>`:''}
+    </div>
+  </div>`;
+  const rt=$('#rateThis');if(rt)rt.onclick=()=>openForm(null,{strain:g.strain,company:by==='sc'?g.company:''});
+}
+$('#v-detail').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){const r=S.ratings.find(x=>x.id===b.dataset.edit);if(r)openForm(r)}});
+
+/* ---------- catalog ---------- */
+async function loadCatalog(){
+  try{
+    const res=await fetch('data/catalog.json');
+    if(!res.ok)throw new Error(res.status);
+    const rd=res.body.getReader();const parts=[];let got=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#catInfo').textContent=`Loading catalog… ${(got/1e6).toFixed(1)} MB`}
+    const c=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    c.idx=new Map();c.strains.forEach((s,i)=>{c.idx.set(key(s[0]),i);s.lc=s[0].toLowerCase();s.bl=s[3].join(' ').toLowerCase()});
+    c.companies.forEach(x=>x.lc=x[0].toLowerCase());
+    S.cat=c;
+    $('#catInfo').textContent=`${c.strains.length.toLocaleString()} strains · ${c.companies.length.toLocaleString()} companies`;
+    route();
+  }catch(e){$('#catInfo').textContent='Catalog could not load. You can still type any strain by hand.'}
+}
+function search(list,q,n,extra){
+  q=q.trim().toLowerCase();if(!q)return[];
+  const a=[],b=[],c=[];
+  for(const x of list){if(x.lc.startsWith(q))a.push(x);else if(x.lc.includes(q))b.push(x);else if(extra&&extra(x,q))c.push(x);if(a.length>=n)break}
+  return a.concat(b,c).slice(0,n);
+}
+function renderCat(){
+  const el=$('#cat');
+  if(!S.cat){el.innerHTML='';return}
+  const q=$('#catQ').value;
+  if(S.catK==='c'){
+    const items=q?search(S.cat.companies,q,60):S.cat.companies.filter(x=>x[1].includes('Flower')).slice(0,60);
+    el.innerHTML=items.map(x=>`<div class="ci"><b>${esc(x[0])}</b><span class="muted small">${esc(x[1].join(', '))}${x[2]?' · '+esc(x[2]):''}</span></div>`).join('')||'<p class="muted">No companies match.</p>';
+    return;
+  }
+  let pool=S.catT?S.cat.strains.filter(s=>s[1]===S.catT):S.cat.strains;
+  const items=q?search(pool,q,60,(s,qq)=>s.bl.includes(qq)):pool.filter(s=>s[4].length&&s[5].length).slice(0,60);
+  el.innerHTML=(q?'':'<p class="muted small" style="grid-column:1/-1;margin:0">A few to get you started. Search to find any strain.</p>')+(items.map(s=>{const i=S.cat.idx.get(key(s[0]));return`<button class="ci" data-i="${i}"><b>${esc(s[0])}</b>
+    ${s[1]?`<span class="tag ${esc(s[1])}">${esc(s[1])}</span>`:''}${s[2]?`<span class="tag">THC ~${esc(s[2])}%</span>`:''}
+    ${s[3].length?`<div class="small muted">${esc(s[3].join(', '))}</div>`:''}
+    ${s[5].length?`<div class="small">${esc(s[5].slice(0,4).join(', '))}</div>`:''}</button>`}).join('')||'<p class="muted">No strains match. You can still rate it by typing its name.</p>');
+}
+let catT;$('#catQ').addEventListener('input',()=>{clearTimeout(catT);catT=setTimeout(renderCat,120)});
+$('#typeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.catT=b.dataset.t;$('#typeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCat()});
+$('#kindSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.catK=b.dataset.k;$('#kindSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#typeSeg').hidden=S.catK==='c';renderCat()});
+$('#cat').addEventListener('click',e=>{const b=e.target.closest('.ci[data-i]');if(!b)return;const s=S.cat.strains[+b.dataset.i];openForm(null,{strain:s[0],company:''})});
+
+/* ---------- autocomplete ---------- */
+function auto(input,box,getItems,label,onPick){
+  let items=[],on=-1;
+  const close=()=>{box.classList.remove('open');on=-1};
+  const draw=()=>{box.innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}" class="${i===on?'on':''}">${label(x)}</button>`).join('');box.classList.toggle('open',items.length>0)};
+  input.addEventListener('input',()=>{items=getItems(input.value);on=-1;draw()});
+  input.addEventListener('keydown',e=>{
+    if(!box.classList.contains('open'))return;
+    if(e.key==='ArrowDown'){on=Math.min(items.length-1,on+1);draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){on=Math.max(0,on-1);draw();e.preventDefault()}
+    else if(e.key==='Enter'&&on>=0){onPick(items[on]);close();e.preventDefault()}
+    else if(e.key==='Escape'){close();e.stopPropagation()}
+  });
+  box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b){onPick(items[+b.dataset.i]);close();input.focus()}});
+  input.addEventListener('blur',()=>setTimeout(close,100));
+}
+const usedStrains=()=>{const m=new Map();for(const r of S.ratings)m.set(key(r.strain),r.strain);return[...m.values()]};
+const usedCos=()=>{const m=new Map();for(const r of S.ratings)if(r.company)m.set(key(r.company),r.company);return[...m.values()]};
+auto($('#fStrain'),$('#sStrain'),q=>{
+  const ql=q.trim().toLowerCase();if(!ql)return[];
+  const mine=usedStrains().filter(s=>s.toLowerCase().includes(ql)).slice(0,3).map(s=>({n:s,mine:1}));
+  const seen=new Set(mine.map(x=>key(x.n)));
+  const cat=S.cat?search(S.cat.strains,q,10).filter(s=>!seen.has(key(s[0]))).map(s=>({n:s[0],s})):[];
+  return mine.concat(cat).slice(0,10);
+},x=>`${esc(x.n)} <span>${x.mine?'rated before':esc([x.s[1],x.s[3].slice(0,2).join(', ')].filter(Boolean).join(' · '))}</span>`,
+x=>{$('#fStrain').value=x.n;if(!$('#fCo').value&&x.s&&x.s[3].length===1)$('#fCo').placeholder='e.g. '+x.s[3][0]});
+auto($('#fCo'),$('#sCo'),q=>{
+  const ql=q.trim().toLowerCase();if(!ql)return[];
+  const mine=usedCos().filter(s=>s.toLowerCase().includes(ql)).slice(0,3).map(s=>({n:s,mine:1}));
+  const seen=new Set(mine.map(x=>key(x.n)));
+  const cat=S.cat?search(S.cat.companies,q,10).filter(c=>!seen.has(key(c[0]))).map(c=>({n:c[0],c})):[];
+  return mine.concat(cat).slice(0,10);
+},x=>`${esc(x.n)} <span>${x.mine?'used before':esc([x.c[1].join(', '),x.c[2]].filter(Boolean).join(' · '))}</span>`,
+x=>{$('#fCo').value=x.n});
+
+/* ---------- rating form ---------- */
+$('#fForm').innerHTML=FORMS.map(f=>`<option>${f}</option>`).join('');
+function setupRange(inp,out,v,allowEmpty){
+  inp.min=allowEmpty?0:step();inp.max=S.scale;inp.step=step();
+  inp.value=v==null?(allowEmpty?0:S.scale*0.7):Math.round(v*S.scale/step())*step();
+  const upd=()=>{out.textContent=allowEmpty&&+inp.value===0?'–':show(+inp.value/S.scale)};
+  inp.oninput=upd;upd();
+}
+function openForm(r,pre){
+  if(!S.store){toast('Sign in to rate');return}
+  S.editing=r||null;
+  $('#fTitle').textContent=r?'Edit rating':'Rate a strain';
+  $('#fStrain').value=r?r.strain:(pre&&pre.strain)||'';
+  $('#fCo').value=r?(r.company||''):(pre&&pre.company)||'';
+  $('#fCo').placeholder='Who grew or sold it';
+  $('#fForm').value=r?r.form||'Flower':'Flower';
+  $('#fDate').value=r?r.date||'':today();
+  $('#fPrice').value=r?r.price||'':'';
+  $('#fNotes').value=r?r.notes||'':'';
+  setupRange($('#fScore'),$('#oScore'),r?r.v:null);
+  $('#subs').innerHTML=SUBS.map(([k,l])=>`<div><label for="sub-${k}">${l} <span class="sv" id="sv-${k}"></span></label><input type="range" id="sub-${k}"></div>`).join('');
+  for(const[k]of SUBS)setupRange($('#sub-'+k),$('#sv-'+k),r&&r.sub?r.sub[k]:null,true);
+  $('#subDet').open=!!(r&&r.sub&&Object.keys(r.sub).length);
+  $('#fDel').hidden=!r;
+  $('#sheet').classList.add('open');
+  setTimeout(()=>(r||pre?$('#fScore'):$('#fStrain')).focus(),30);
+}
+function closeForm(){$('#sheet').classList.remove('open');S.editing=null}
+$('#rateBtn').onclick=()=>openForm();
+$('#fCancel').onclick=closeForm;
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('open'))closeForm()});
+$('#rForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const strain=$('#fStrain').value.trim().replace(/\s+/g,' ');
+  if(!strain){$('#fStrain').focus();return}
+  const sub={};for(const[k]of SUBS){const v=+$('#sub-'+k).value;if(v>0)sub[k]=v/S.scale}
+  const data={strain,company:$('#fCo').value.trim().replace(/\s+/g,' '),form:$('#fForm').value,v:+$('#fScore').value/S.scale,sub,date:$('#fDate').value,price:$('#fPrice').value.trim(),notes:$('#fNotes').value.trim()};
+  const btn=$('#fSave');btn.disabled=true;
+  try{
+    await S.store.saveRating(S.editing&&S.editing.id,data);
+    closeForm();toast('Rating saved');
+  }catch(err){toast('Could not save: '+(err&&err.message||'you may only have view access'))}
+  btn.disabled=false;
+});
+$('#fDel').onclick=async()=>{
+  const r=S.editing;if(!r)return;
+  const b=$('#fDel');
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.c='';b.textContent='Delete'},3000);return}
+  b.dataset.c='';b.textContent='Delete';
+  try{await S.store.deleteRating(r.id);closeForm();toast('Rating deleted');if(location.hash.startsWith('#e-'))route()}catch(err){toast('Could not delete')}
+};
+
+/* ---------- crew ---------- */
+function renderCrew(){
+  const el=$('#crew');
+  const m=new Map();
+  for(const r of S.ratings){let p=m.get(r.by);if(!p){p={id:r.by,list:[]};m.set(r.by,p)}p.list.push(r)}
+  const ps=[...m.values()].sort((a,b)=>b.list.length-a.list.length);
+  el.innerHTML=ps.length?ps.map(p=>{const avg=p.list.reduce((a,r)=>a+r.v,0)/p.list.length;const top=[...p.list].sort((a,b)=>b.v-a.v)[0];
+    return`<div class="box"><h3>${esc(name(p.id))}</h3><div class="row" style="justify-content:space-between"><span class="muted small">${p.list.length} rating${p.list.length>1?'s':''}<br>average ${show(avg)}/${S.scale}</span><span class="score" style="font-size:28px">${show(top.v)}<small>/${S.scale}</small></span></div><p class="small" style="margin:8px 0 0">Top pick: <b>${esc(top.strain)}</b>${top.company?' by '+esc(top.company):''}</p></div>`}).join(''):'<div class="empty" style="grid-column:1/-1"><h3>No one has rated yet</h3></div>';
+  $('#scaleBox').hidden=!S.owner;
+  $('#nickForm').hidden=!S.store;if(document.activeElement!==$('#nick'))$('#nick').value=S.names[S.me]||'';
+  $('#scaleSeg').innerHTML=SCALES.map(n=>`<button data-n="${n}" aria-pressed="${n===S.scale}">Out of ${n}</button>`).join('');
+}
+$('#scaleSeg').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!S.store)return;
+  const n=+b.dataset.n;
+  try{await S.store.setScale(n);toast('Scores now out of '+n)}catch(err){toast('Could not change the scale')}
+});
+
+$('#nickForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#nick').value.trim();if(!n||!S.store)return;try{await S.store.rename(n);toast('Nickname saved')}catch(err){toast('Could not save nickname')}});
+
+/* ---------- notes ---------- */
+function renderNotes(){
+  const el=$('#notes');
+  const list=[...S.notes].sort((a,b)=>(b.created||0)-(a.created||0));
+  el.innerHTML=list.length?list.map(n=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(name(n.by))}</b><span class="muted small">${esc(new Date(n.created||0).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${n.by===S.me||S.owner?` <button class="btn ghost small" data-del="${esc(n.id)}">Delete</button>`:''}</span></div><p>${esc(n.text)}</p></div>`).join(''):'<div class="empty"><h3>No notes yet</h3><p class="muted">Drop tips, wishlists or dispensary finds here.</p></div>';
+}
+$('#noteForm').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('#noteTxt').value.trim();if(!t||!S.store)return;
+  try{await S.store.addNote(t);$('#noteTxt').value='';toast('Note posted')}catch(err){toast('Could not post note')}
+});
+$('#notes').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;try{await S.store.deleteNote(b.dataset.del)}catch(err){toast('Could not delete')}});
+
+/* ---------- data stores ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fromRow=x=>({id:x.id,strain:x.strain,company:x.company||'',form:x.form,v:Math.max(0,Math.min(1,+x.score||0)),sub:x.sub||{},date:x.tried_on||'',price:x.price||'',notes:x.notes||'',by:x.user_id,created:Date.parse(x.created_at)||0});
+const toRow=d=>({strain:d.strain,company:d.company,form:d.form,score:d.v,sub:d.sub,tried_on:d.date||null,price:d.price,notes:d.notes});
+
+// Demo mode: no Supabase set up yet, so everything lives in this browser only.
+function localStore(){
+  const K='weedrater-demo';
+  const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+  let d=load();d.ratings=d.ratings||[];d.notes=d.notes||[];d.scale=d.scale||10;
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}push()};
+  let cb=()=>{};
+  const push=()=>cb({ratings:d.ratings.map(r=>({...r})),notes:d.notes.map(n=>({...n})),scale:d.scale,names:{me:d.name||'You'}});
+  return{
+    me:'me',admin:true,
+    subscribe(f){cb=f;push()},
+    async saveRating(id,data){if(id){const r=d.ratings.find(x=>x.id===id);Object.assign(r,data)}else d.ratings.push({...data,id:uid(),by:'me',created:Date.now()});save()},
+    async deleteRating(id){d.ratings=d.ratings.filter(x=>x.id!==id);save()},
+    async addNote(t){d.notes.push({id:uid(),text:t,by:'me',created:Date.now()});save()},
+    async deleteNote(id){d.notes=d.notes.filter(x=>x.id!==id);save()},
+    async setScale(n){d.scale=n;save()},
+    async rename(n){d.name=n;save()},
+  };
+}
+
+function supaStore(sb,me,admin){
+  let cb=()=>{},t=0;
+  const state={ratings:[],notes:[],scale:10,names:{}};
+  async function pull(){
+    const[r,n,s,p]=await Promise.all([
+      sb.from('ratings').select('*').order('created_at',{ascending:false}).limit(5000),
+      sb.from('notes').select('*').order('created_at',{ascending:false}).limit(1000),
+      sb.from('settings').select('scale').eq('id',1).maybeSingle(),
+      sb.from('profiles').select('id,name'),
+    ]);
+    const err=r.error||n.error||p.error;if(err)throw err;
+    state.ratings=r.data.map(fromRow);
+    state.notes=n.data.map(x=>({id:x.id,text:x.body,by:x.user_id,created:Date.parse(x.created_at)||0}));
+    state.scale=s.data&&s.data.scale||10;
+    state.names=Object.fromEntries(p.data.map(x=>[x.id,x.name]));
+    cb({...state});
+  }
+  const soon=()=>{clearTimeout(t);t=setTimeout(()=>pull().catch(e=>status('Could not refresh: '+e.message,true)),250)};
+  const ok=({error})=>{if(error)throw error;soon()};
+  return{
+    me,admin,
+    subscribe(f){
+      cb=f;
+      pull().catch(e=>{S.loaded=true;status('Could not load ratings: '+e.message,true);route()});
+      sb.channel('weedrater').on('postgres_changes',{event:'*',schema:'public'},soon).subscribe();
+      addEventListener('focus',soon);
+    },
+    async saveRating(id,data){ok(id?await sb.from('ratings').update({...toRow(data),updated_at:new Date().toISOString()}).eq('id',id):await sb.from('ratings').insert(toRow(data)))},
+    async deleteRating(id){ok(await sb.from('ratings').delete().eq('id',id))},
+    async addNote(t){ok(await sb.from('notes').insert({body:t}))},
+    async deleteNote(id){ok(await sb.from('notes').delete().eq('id',id))},
+    async setScale(n){ok(await sb.from('settings').update({scale:n}).eq('id',1))},
+    async rename(n){ok(await sb.from('profiles').update({name:n}).eq('id',me))},
+  };
+}
+
+/* ---------- sign in ---------- */
+function authFlow(sb){
+  return new Promise(resolve=>{
+    let mode='in';
+    const set=m=>{
+      mode=m;
+      $('#aCreds').hidden=m==='join';$('#aJoin').hidden=m!=='join';
+      $('#aTitle').textContent=m==='in'?'Sign in':m==='up'?'Create an account':'Join your crew';
+      $('#aMsg').textContent=m==='join'?'Ask whoever set this up for the crew code.':m==='up'?'Any email works. You might need to confirm it from your inbox.':'Use the account you made for Weed Rater.';
+      $('#aGo').textContent=m==='in'?'Sign in':m==='up'?'Create account':'Join';
+      $('#aSwitch').hidden=m==='join';
+      $('#aSwitch').textContent=m==='in'?'Create an account':'I have an account';
+      $('#aPass').autocomplete=m==='up'?'new-password':'current-password';
+      $('#aErr').textContent='';
+      $('#authSheet').classList.add('open');
+      setTimeout(()=>(m==='join'?$('#aName'):$('#aEmail')).focus(),30);
+    };
+    const finish=async user=>{
+      const{data,error}=await sb.from('profiles').select('id,is_admin').eq('id',user.id).maybeSingle();
+      if(error)throw error;
+      if(!data){set('join');return}
+      $('#authSheet').classList.remove('open');
+      resolve({user,admin:!!data.is_admin});
+    };
+    $('#aSwitch').onclick=()=>set(mode==='in'?'up':'in');
+    $('#aForm').onsubmit=async e=>{
+      e.preventDefault();$('#aErr').textContent='';$('#aGo').disabled=true;
+      try{
+        if(mode==='join'){
+          const name=$('#aName').value.trim();if(!name)throw new Error('Pick a name');
+          const{error}=await sb.rpc('join_crew',{p_code:$('#aCode').value.trim(),p_name:name});
+          if(error)throw error;
+          const{data:{user}}=await sb.auth.getUser();await finish(user);
+        }else{
+          const email=$('#aEmail').value.trim(),password=$('#aPass').value;
+          const r=mode==='up'?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+          if(r.error)throw r.error;
+          if(!r.data.session){$('#aErr').textContent='Check your email to confirm your account, then sign in here.';set('in');$('#aErr').textContent='Check your email to confirm, then sign in.';return}
+          await finish(r.data.user);
+        }
+      }catch(err){$('#aErr').textContent=err.message||String(err)}
+      finally{$('#aGo').disabled=false}
+    };
+    sb.auth.getSession().then(({data})=>data.session?finish(data.session.user).catch(()=>set('in')):set('in'));
+  });
+}
+
+/* ---------- boot ---------- */
+function start(store){
+  S.store=store;S.me=store.me;S.owner=store.admin;
+  store.subscribe(d=>{
+    clearTimeout(S.timer);if(!S.demo)status('');S.loaded=true;
+    S.ratings=d.ratings.filter(r=>r.strain);S.notes=d.notes.filter(n=>n.text);
+    S.scale=SCALES.includes(d.scale)?d.scale:10;S.names=d.names||{};
+    const nm=S.names[S.me];$('#who').textContent=S.demo?'Demo mode':nm?'Signed in as '+nm:'Signed in';
+    if(!$('#sheet').classList.contains('open'))route();
+  });
+}
+route();loadCatalog();
+{
+  const cfg=window.WEEDRATER_CONFIG||{};
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){
+    S.demo=true;status('Demo mode: ratings are saved in this browser only. Follow the README to connect Supabase so your friends can share one board.');
+    start(localStore());
+  }else if(!window.supabase){
+    S.loaded=true;status('Could not load the database library (vendor/supabase-*.js).',true);route();
+  }else{
+    const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+    $('#who').textContent='Not signed in';
+    $('#outBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+    authFlow(sb).then(({user,admin})=>{$('#outBtn').hidden=false;start(supaStore(sb,user.id,admin))})
+      .catch(e=>{S.loaded=true;status('Sign-in failed: '+e.message,true);route()});
+  }
+}
+}
+</script>
+</body>
+</html>
